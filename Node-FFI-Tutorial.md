@@ -23,9 +23,9 @@ var stringPtr = ref.refType(ref.types.CString);
 // binding to a few "libsqlite3" functions...
 var libsqlite3 = ffi.Library('libsqlite3', {
   'sqlite3_open': [ 'int', [ 'string', sqlite3PtrPtr ] ],
-  'sqlite3_close': [ 'int', [ sqlite3PtrPtr ] ],
-  'sqlite3_exec': [ 'int', [ sqlite3PtrPtr, 'string', 'pointer', 'pointer', stringPtr ] ],
-  'sqlite3_changes': [ 'int', [ sqlite3PtrPtr ]]
+  'sqlite3_close': [ 'int', [ sqlite3Ptr ] ],
+  'sqlite3_exec': [ 'int', [ sqlite3Ptr, 'string', 'pointer', 'pointer', stringPtr ] ],
+  'sqlite3_changes': [ 'int', [ sqlite3Ptr ]]
 });
 
 // now use them:
