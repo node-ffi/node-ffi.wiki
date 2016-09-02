@@ -37,6 +37,7 @@ var dbHandle = dbPtrPtr.deref();
 #### _signature:_
 
 <pre>ffi.Library(<i>libraryFile</i>, { <i>functionSymbol</i>: [ <i>returnType</i>, [ <i>arg1Type</i>, <i>arg2Type</i>, ... ], ... ]);</pre>
+
 To construct a usable `Library` object, a "libraryFile" String and at least one function must be defined in the specification.
 
 ### Common Usage
@@ -165,9 +166,47 @@ libmylibrary.mycall.async(1234, function (err, res) {
 });
 ```
 
+### Callbacks
+
+The native library can call functions inside the javascript. The `ffi.Callback` function returns a pointer that can be passed to the native library.
+
+#### _signature:_
+
+<pre>ffi.Callback(<i>returnType</i>, [ <i>arg1Type</i>, <i>arg2Type</i>, ... ], <i>function</i>);</pre>
+
+Example:
+
+``` js
+var ffi = require('ffi');
+
+// Interface into the native lib
+var libname = ffi.Library('./libname', {
+  'setCallback': ['void', ['pointer']]
+});
+
+// Callback from the native lib back into js
+var callback = ffi.Callback('void', ['int', 'string'],
+  function(id, name) {
+    console.log("id: ", id);
+    console.log("name: ", name);
+  });
+
+console.log("registering the callback");
+libname.setCallback(callback);
+console.log('done');
+
+// Make an extra reference to the callback pointer to avoid GC
+process.on('exit', function() {
+  callback
+});
+```
+
+The native library can call this callback even in another thread. The javascript function for the callback is always fired in the node.js main thread event loop.
+
+
 ### Structs
 
-To provide the ability to read and write C-style data structures, `node-ffi` is compatible with the `ref-struct` module. See its documentation for more information about defining Struct types. The returned Struct constructors are valid "types" for use in FFI'd functions, for example `gettimeofday()`:
+To provide the ability to read and write C-style data structures, `node-ffi` is compatible with the [`ref-struct`][ref-struct] module. See its documentation for more information about defining Struct types. The returned Struct constructors are valid "types" for use in FFI'd functions, for example `gettimeofday()`:
 
 ``` js
 var ref = require('ref');
@@ -186,5 +225,5 @@ lib.gettimeofday(tv.ref(), null);
 console.log("Seconds since epoch: " + tv.tv_sec);
 ```
 
-
 [ref]: https://github.com/TooTallNate/ref
+[ref-struct]: https://github.com/TooTallNate/ref-struct
