@@ -201,7 +201,9 @@ process.on('exit', function() {
 });
 ```
 
-The native library can call this callback even in another thread. The javascript function for the callback is always fired in the node.js main thread event loop.
+The native library can call this callback even in another thread. The javascript function for the callback is always fired in the node.js main thread event loop. The caller thread will wait until the call returns and the return value can then be used.
+
+Note that you need to keep a reference to the callback pointer returned by `ffi.Callback` in some way to avoid garbage collection.
 
 
 ### Structs
