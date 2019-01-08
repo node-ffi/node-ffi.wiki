@@ -117,6 +117,7 @@ Let's imagine our fictitious library has an additional function:
 
 ``` c
 void manipulate_number(int *out_number);
+void get_md5_string(char *out_string);
 ```
 
 Notice that the `out_number` parameter is an `int *`, not an `int`. This means that we're only going to pass a pointer to a value (or passing by reference), not the actual value itself. In C, we'd do the following to call this method:
@@ -145,6 +146,23 @@ var actualNumber = outNumber.deref();
 ```
 
 Once we've called the function, our value is now stored in the memory we've allocated in `outNumber`. To extract it, we have to read the 32-bit signed integer value into a JavaScript Number value by calling the `.deref()` function.
+
+Calling a function that wants to write into a preallocated char array works in a similar way:
+
+``` js
+var libmylibrary = ffi.Library('libmylibrary', { ...,
+  'get_md5_string': [ 'void', [ 'string' ] ]
+});
+```
+
+To call the method, we must first allocate space to store the output data using new Buffer(), then call the function with the `Buffer` instance.
+
+``` js
+var buffer = new Buffer(32); // allocate 32 bytes for the output data, an imaginary MD5 hex string.
+libmylibrary.get_md5_string(buffer);
+var actualString = ref.readCString(buffer, 0);;
+```
+
 
 ### Async Library Calls
 
